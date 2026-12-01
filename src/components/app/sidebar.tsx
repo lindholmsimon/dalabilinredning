@@ -6,6 +6,7 @@ import { Menu, X, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { visibleNav } from "./nav";
 import { UserMenu } from "./user-menu";
+import { AppVersion } from "./app-version";
 
 export function Logo({ compact }: { compact?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -52,7 +53,10 @@ export function Sidebar({ perms, name, roleName, email }: { perms: string[]; nam
         <kbd className="rounded border border-sidebar-border px-1.5 text-[10px]">⌘K</kbd>
       </button>
       <div className="flex-1 overflow-y-auto"><NavLinks perms={perms} onNavigate={() => setOpen(false)} /></div>
-      <UserMenu name={name} roleName={roleName} email={email} />
+      <div className="space-y-1.5">
+        <AppVersion />
+        <UserMenu name={name} roleName={roleName} email={email} />
+      </div>
     </div>
   );
 

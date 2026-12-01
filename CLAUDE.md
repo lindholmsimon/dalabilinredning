@@ -26,4 +26,5 @@ supabase/tests/run_local.sh   # DB-acceptanstester mot lokal Postgres (PGHOST/PG
 - Radera inte entiteter med historik – arkivera.
 - Schemaändringar: ny fil i `supabase/migrations/` (tidsstämpel), testa med `run_local.sh`, applicera sedan på Supabase.
 - Testdata märks `is_test_data = true`. Hitta aldrig på verifierad kompatibilitet.
+- Version: höj `version` i `package.json` vid varje release (visas i sidomenyn tillsammans med commit från Vercel).
 - UI: shadcn/ui-mönster i `src/components/ui`, Lucide-ikoner, `sv-SE`-format.
