@@ -14,9 +14,14 @@ Status uppdateras löpande. ✅ klart · 🟡 pågår/delvis · ⬜ ej påbörja
 | 8 | Kunder & leverantörer | ✅ | E2E |
 | 9 | PDF + delningslänkar | ✅ | E2E: anonym vy utan interna data |
 | 10 | Dashboard | ✅ | E2E |
-| 11 | Säkerhet, testning, optimering | 🟡 | Advisors, tester, build |
+| 11 | Säkerhet, testning, optimering | ✅ | Supabase-advisors granskade, 7 vitest, DB-acceptanstester, 21 E2E-kontroller |
 
 ## Kända begränsningar / nästa steg
 - Inbjudan av nya användare från appen kräver `SUPABASE_SERVICE_ROLE_KEY` i servermiljön. Utan den: användaren registrerar sig och en admin aktiverar kontot.
 - E-postutskick av offerter (Outlook) är förberett men ej byggt – delning sker via länk/PDF.
 - Integrationer enligt ARCHITECTURE.md är ej implementerade (avsiktligt).
+
+## Testresultat (2026-12-01)
+- `npm test` – 7/7 (prisberäkning identisk med SQL, svenska format)
+- `supabase/tests/run_local.sh` – alla DB-acceptanstester godkända (RLS per roll, låsning, delning, ögonblicksbilder, testdataradering)
+- `npm run e2e` – 21/21 mot produktionsbygge + Supabase: offert med egen artikel på ~5 s, standardoffert delad med 2 återförsäljare på < 1 s, publik länk utan interna fält (även mobil), PDF, montörsbehörighet
