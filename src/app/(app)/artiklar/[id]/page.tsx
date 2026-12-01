@@ -21,7 +21,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
     supabase.from("article_vehicle_compatibility").select("id, brand_id, model_id, generation_id, status, note, verified_at, profiles(full_name)").eq("article_id", id),
     supabase.from("vehicle_brands").select("id, name, vehicle_models(id, name, vehicle_generations(id, name, year_from, year_to))").eq("archived", false).order("name"),
     loadArticleFormData(),
-    can(access, "quotes.view") ? supabase.from("quote_items").select("id, unit_price_ore, quantity, quote_versions(quote_id, version_no, quotes(quote_number, status))").eq("article_id", id).order("created_at", { ascending: false }).limit(10) : Promise.resolve({ data: [] as never[] }),
+    can(access, "quotes.view") ? supabase.from("quote_items").select("id, unit_price_ore, quantity, quote_versions(quote_id, version_no, quotes!quote_versions_quote_id_fkey(quote_number, status))").eq("article_id", id).order("created_at", { ascending: false }).limit(10) : Promise.resolve({ data: [] as never[] }),
     supabase.from("vehicle_installed_items").select("build_id, build_number, quantity, unit_price_ore, completed_at, model_id").eq("article_id", id).order("completed_at", { ascending: false }).limit(10),
   ]);
   if (!a) notFound();
@@ -58,7 +58,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             <Card>
               <CardHeader><CardTitle>Senast i offerter</CardTitle></CardHeader>
               <CardContent className="space-y-2 text-sm">
-                {(usageQ as unknown as { id: string; unit_price_ore: number; quantity: number; quote_versions: { quote_id: string; version_no: number; quotes: { quote_number: string; status: string } } }[]).map((u) => (
+                {((usageQ ?? []) as unknown as { id: string; unit_price_ore: number; quantity: number; quote_versions: { quote_id: string; version_no: number; quotes: { quote_number: string; status: string } } }[]).map((u) => (
                   <div key={u.id} className="flex items-center justify-between gap-2">
                     <Link href={`/offerter/${u.quote_versions.quote_id}`} className="hover:text-primary">{u.quote_versions.quotes.quote_number} v{u.quote_versions.version_no}</Link>
                     <span className="tabular text-muted-foreground">{formatNumber(u.quantity)} × {formatSEK(u.unit_price_ore)}</span>

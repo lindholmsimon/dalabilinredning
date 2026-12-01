@@ -21,7 +21,7 @@ export function VehicleImage({ src, type, alt, className }: { src?: string | nul
 }
 
 export function ProductImage({ src, alt, className }: { src?: string | null; alt: string; className?: string }) {
-  if (src) return <img src={src} alt={alt} className={cn("h-full w-full object-cover", className)} />;
+  if (src) return <img src={src} alt={alt} className={cn("h-full w-full bg-white object-contain", className)} />;
   return (
     <div className={cn("flex h-full w-full items-center justify-center bg-muted text-muted-foreground", className)} aria-label={alt} role="img">
       <svg viewBox="0 0 24 24" className="size-1/2 max-h-8 max-w-8" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m21 8-9-5-9 5v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>

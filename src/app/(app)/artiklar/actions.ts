@@ -7,7 +7,7 @@ import { fail, type ActionResult } from "@/lib/actions";
 const opt = z.string().trim().optional().nullable().transform((v) => (v ? v : null));
 const uuidOpt = z.string().uuid().optional().nullable().or(z.literal("")).transform((v) => (v ? v : null));
 
-export const articleSchema = z.object({
+const articleSchema = z.object({
   id: z.string().uuid().optional(),
   article_number: z.string().trim().min(1, "Artikelnummer krävs").max(64),
   supplier_article_number: opt,
@@ -199,4 +199,51 @@ export async function importArticles(rows: ImportRow[]): Promise<ActionResult<{ 
   }
   revalidatePath("/artiklar");
   return { ok: true, data: { created, updated, errors }, message: `Import klar: ${created} nya, ${updated} uppdaterade${errors.length ? `, ${errors.length} fel` : ""}` };
+}
+
+// ---------------------------------------------------------------- Hämta produktinfo från länk
+export interface ProductLookup { name: string | null; description: string | null; image_url: string | null; sku: string | null; brand: string | null; price_text: string | null; source_url: string }
+
+export async function fetchProductInfo(rawUrl: string): Promise<ActionResult<ProductLookup>> {
+  const { getAccess, can } = await import("@/lib/access");
+  const access = await getAccess();
+  if (!can(access, "articles.manage")) return fail("Behörighet saknas");
+  const { safeFetch } = await import("@/lib/safe-fetch");
+  const { parseProductHtml } = await import("@/lib/product-scrape");
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { return fail("Ogiltig länk"); }
+
+  let page;
+  try {
+    page = await safeFetch(url.toString(), { accept: "text/html,application/xhtml+xml", maxBytes: 3_000_000 });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "";
+    if (/ENOTFOUND|EAI_AGAIN/.test(msg)) return fail("Hittade inte webbplatsen – kontrollera länken");
+    return fail(msg.includes("timeout") || msg.includes("aborted") ? "Sidan svarade inte i tid" : msg && !msg.includes("fetch failed") ? msg : "Kunde inte hämta sidan. Vissa butiker blockerar automatisk hämtning – fyll i uppgifterna manuellt.");
+  }
+  const looksHtml = /html/i.test(page.contentType) || (/^text\/plain/i.test(page.contentType) && /<(!doctype html|html|head)\b/i.test(page.body.subarray(0, 4096).toString("latin1")));
+  if (!looksHtml) return fail("Länken pekar inte på en webbsida");
+  const charset = page.contentType.match(/charset=([\w-]+)/i)?.[1] ?? page.body.subarray(0, 2048).toString("latin1").match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1] ?? "utf-8";
+  let html: string;
+  try { html = new TextDecoder(charset).decode(page.body); } catch { html = page.body.toString("utf8"); }
+  const p = parseProductHtml(html, page.url);
+  if (!p.name && !p.description && !p.image) return fail("Hittade ingen produktinformation på sidan");
+
+  // Bilden sparas i egen lagring så att den finns kvar och fungerar i PDF
+  let image_url: string | null = null;
+  if (p.image) {
+    try {
+      const img = await safeFetch(p.image, { accept: "image/*", maxBytes: 10_000_000 });
+      if (/^image\//i.test(img.contentType) && !/svg/i.test(img.contentType)) {
+        const sharp = (await import("sharp")).default;
+        const out = await sharp(img.body).rotate().resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true }).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toBuffer();
+        const supabase = await createClient();
+        const path = `articles/importerade/${crypto.randomUUID()}.jpg`;
+        const { error } = await supabase.storage.from("media").upload(path, out, { contentType: "image/jpeg" });
+        if (!error) image_url = supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
+      }
+    } catch { /* bilden är valfri – fortsätt utan */ }
+  }
+  const price_text = p.price ? `${p.price.toLocaleString("sv-SE", { maximumFractionDigits: 2 })} ${p.currency ?? ""}`.trim() : null;
+  return { ok: true, data: { name: p.name, description: p.description, image_url, sku: p.sku, brand: p.brand, price_text, source_url: page.url } };
 }

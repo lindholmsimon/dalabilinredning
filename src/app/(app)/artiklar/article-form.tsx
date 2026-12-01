@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Trash2, ExternalLink } from "lucide-react";
+import { Save, Trash2, ExternalLink, Wand2, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, NativeSelect, Textarea } from "@/components/ui/input";
@@ -12,7 +13,7 @@ import { UploadButton } from "@/components/app/image-upload";
 import { useAction } from "@/components/app/use-action";
 import { formatSEK, formatPercent, oreToInput, parseSEKToOre, parseDecimal } from "@/lib/format";
 import { articleProfit } from "@/lib/pricing";
-import { saveArticle, type ArticleInput } from "./actions";
+import { saveArticle, fetchProductInfo, type ArticleInput } from "./actions";
 
 export interface ArticleFormValue {
   id?: string; article_number: string; supplier_article_number: string | null; name: string; category_id: string | null; subcategory_id: string | null;
@@ -35,6 +36,28 @@ export function ArticleForm({ initial, categories, suppliers, canViewCosts, canE
   const saleOre = parseSEKToOre(sale) ?? 0;
   const costOre = cost === "" ? null : parseSEKToOre(cost);
   const profit = useMemo(() => articleProfit(saleOre, costOre), [saleOre, costOre]);
+  const [fetching, setFetching] = useState(false);
+  const [pagePrice, setPagePrice] = useState<string | null>(null);
+
+  async function lookup(url: string, auto = false) {
+    if (!/^https?:\/\/.+\..+/.test(url.trim())) { if (!auto) toast.error("Ange en giltig länk som börjar med https://"); return; }
+    setFetching(true);
+    try {
+      const res = await fetchProductInfo(url);
+      if (!res.ok) { toast.error(res.error); return; }
+      const d = res.data!;
+      const filled: string[] = [];
+      const n = { ...v };
+      if (d.name && (!v.name || !auto)) { n.name = d.name; filled.push("namn"); }
+      if (d.description && (!v.description || !auto)) { n.description = d.description; filled.push("beskrivning"); }
+      if (d.image_url && (!v.image_url || !auto)) { n.image_url = d.image_url; filled.push("bild"); }
+      if (d.sku && !v.supplier_article_number) { n.supplier_article_number = d.sku; filled.push("leverantörens artikelnummer"); }
+      setV(n);
+      setPagePrice(d.price_text);
+      toast.success(filled.length ? `Hämtade ${filled.join(", ")} från sidan. Kontrollera och justera.` : "Inget nytt att fylla i");
+    } finally { setFetching(false); }
+  }
+
   const subs = categories.filter((c) => c.parent_id && c.parent_id === v.category_id);
 
   function submit(e: React.FormEvent) {
@@ -55,7 +78,16 @@ export function ArticleForm({ initial, categories, suppliers, canViewCosts, canE
             <Field label="Kategori"><NativeSelect value={v.category_id ?? ""} onChange={(e) => setV((p) => ({ ...p, category_id: e.target.value || null, subcategory_id: null }))}><option value="">Ingen</option>{categories.filter((c) => !c.parent_id).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect></Field>
             <Field label="Underkategori"><NativeSelect value={v.subcategory_id ?? ""} onChange={(e) => set("subcategory_id", e.target.value || null)} disabled={!subs.length}><option value="">{subs.length ? "Ingen" : "–"}</option>{subs.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</NativeSelect></Field>
             <Field label="Leverantör"><NativeSelect value={v.supplier_id ?? ""} onChange={(e) => set("supplier_id", e.target.value || null)}><option value="">Ingen</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</NativeSelect></Field>
-            <Field label="Produktlänk"><div className="flex gap-2"><Input type="url" value={v.product_url ?? ""} onChange={(e) => set("product_url", e.target.value)} placeholder="https://" />{v.product_url && <Button asChild type="button" size="icon" variant="outline"><a href={v.product_url} target="_blank" rel="noreferrer" aria-label="Öppna länk"><ExternalLink /></a></Button>}</div></Field>
+            <Field label="Produktlänk" hint={pagePrice ? `Pris på sidan: ${pagePrice} (oftast inkl. moms) – ange ert eget pris nedan.` : "Klistra in en länk till produkten för att hämta namn, beskrivning och bild."}>
+              <div className="flex gap-2">
+                <Input type="url" value={v.product_url ?? ""} onChange={(e) => set("product_url", e.target.value)} placeholder="https://"
+                  onPaste={(e) => { const t = e.clipboardData.getData("text"); if (!v.name && /^https?:\/\//.test(t.trim())) setTimeout(() => lookup(t, true), 0); }} />
+                <Button type="button" variant="outline" disabled={fetching || !v.product_url} onClick={() => lookup(v.product_url ?? "")} title="Hämta namn, beskrivning och bild från sidan">
+                  {fetching ? <Loader2 className="animate-spin" /> : <Wand2 />}<span className="hidden sm:inline">Hämta</span>
+                </Button>
+                {v.product_url && <Button asChild type="button" size="icon" variant="outline"><a href={v.product_url} target="_blank" rel="noreferrer" aria-label="Öppna länk"><ExternalLink /></a></Button>}
+              </div>
+            </Field>
             <Field label="Produktbeskrivning" className="sm:col-span-2" hint="Visas för kunden i offerten."><Textarea rows={3} value={v.description ?? ""} onChange={(e) => set("description", e.target.value)} /></Field>
             <Field label="Interna anteckningar" className="sm:col-span-2" hint="Visas aldrig för kund."><Textarea rows={2} value={v.internal_notes ?? ""} onChange={(e) => set("internal_notes", e.target.value)} /></Field>
           </CardContent>

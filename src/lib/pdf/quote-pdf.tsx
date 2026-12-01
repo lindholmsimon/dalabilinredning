@@ -8,7 +8,7 @@ import { vehicleLabel, type QuoteDocument } from "@/lib/document";
 // Standardtypsnittet Helvetica (WinAnsi) täcker svenska tecken. Tecken utanför ersätts.
 const clean = (s: string | null | undefined) => (s ?? "").replace(/[−→]/g, (c) => (c === "−" ? "-" : "->")).replace(/ | /g, " ");
 const money = (o: number | null | undefined) => clean(formatSEK(o));
-const isRaster = (u?: string | null) => !!u && /^https?:\/\//.test(u) && !/\.svg(\?|$)/i.test(u);
+const isRaster = (u?: string | null) => !!u && /^https?:\/\//.test(u) && /\.(png|jpe?g)(\?|$)/i.test(u);
 
 export async function renderQuotePdf(doc: QuoteDocument): Promise<Buffer> {
   const color = doc.company?.primary_color || "#0f766e";

@@ -159,8 +159,56 @@ try {
       ok("Sidan laddar: " + path);
     } catch (e) { bad("Sida " + path, e); }
   }
+  // 7a. Skapa artikel (server action)
+  try {
+    await page.goto(BASE + "/artiklar/ny");
+    const num = "E2E-" + Date.now().toString(36).toUpperCase();
+    await page.locator("input[required]").first().fill("E2E-testartikel");
+    await page.locator("input.font-mono").first().fill(num);
+    await page.getByPlaceholder("0,00").nth(1).fill("1234,50");
+    await page.getByRole("button", { name: /Skapa artikel/ }).click();
+    await page.waitForURL(/\/artiklar\/[0-9a-f-]{36}$/, { timeout: 30000 });
+    if (await page.locator("text=/Application error/").count()) throw new Error("artikelsidan kraschade");
+    ok("Artikel skapad och öppnad", num);
+  } catch (e) { bad("Skapa artikel", e); }
+
+  // 7b. Detaljsidor från varje lista (fångar fel som listorna inte visar)
+  try {
+    const visited = await crawlDetails(page, ["/artiklar", "/kunder", "/leverantorer", "/fordon", "/byggnationer?status=alla", "/offerter?status=alla", "/standardofferter"]);
+    ok("Detaljsidor (admin) utan fel", `${visited} sidor`);
+  } catch (e) { bad("Detaljsidor (admin)", e); }
 } finally {
   await ctx.close();
+}
+
+async function crawlDetails(pg, lists, perList = 4) {
+  let n = 0;
+  for (const list of lists) {
+    await pg.goto(BASE + list);
+    const base = list.split("?")[0];
+    const hrefs = [...new Set(await pg.locator(`main a[href^="${base}/"]`).evaluateAll((els) => els.map((e) => e.getAttribute("href"))))]
+      .filter((h) => /\/[0-9a-f-]{36}(\?.*)?$/.test(h)).slice(0, perList);
+    for (const h of hrefs) {
+      const r = await pg.goto(BASE + h);
+      if (!r || r.status() >= 400 || (await pg.locator("text=/Application error|server-side exception/").count())) throw new Error(`fel på ${h} (status ${r?.status()})`);
+      n++;
+      if (list === "/offerter?status=alla" && n % 2 === 0) {
+        const e = await pg.locator('a[href$="/redigera"]').first();
+        if (await e.count()) { const rr = await pg.goto(BASE + (await e.getAttribute("href"))); if (rr.status() >= 400 || (await pg.locator("text=/Application error/").count())) throw new Error("fel på redigera"); n++; }
+      }
+    }
+  }
+  return n;
+}
+
+// 7c. Säljare: detaljsidor
+if (process.env.E2E_SELLER) {
+  const [se, sp] = process.env.E2E_SELLER.split(/:(.*)/s);
+  const sctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const spg = await sctx.newPage();
+  try { await login(spg, se, sp); const n = await crawlDetails(spg, ["/artiklar", "/kunder", "/byggnationer?status=alla", "/offerter?status=alla", "/standardofferter"], 2); ok("Detaljsidor (säljare) utan fel", `${n} sidor`); }
+  catch (e) { bad("Detaljsidor (säljare)", e); }
+  await sctx.close();
 }
 
 // 8. Montör: begränsad åtkomst
@@ -176,7 +224,8 @@ if (MECH_EMAIL) {
     const r = await mp.request.get(BASE + "/api/artiklar/export?format=csv");
     const csv = await r.text();
     if (csv.includes("Inköpspris")) throw new Error("montör fick inköpspriser i export");
-    ok("Montör ser tilldelade byggnationer men inga offerter eller inköpspriser");
+    const n = await crawlDetails(mp, ["/byggnationer?status=alla", "/artiklar", "/fordon"], 3);
+    ok("Montör ser tilldelade byggnationer men inga offerter eller inköpspriser", `${n} detaljsidor utan fel`);
   } catch (e) { bad("Montörsbehörighet", e); }
   await mctx.close();
 }
