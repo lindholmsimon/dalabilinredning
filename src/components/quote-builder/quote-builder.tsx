@@ -51,6 +51,7 @@ export function QuoteBuilder({ customers, brands, categories, settings, canViewC
   const [showTerms, setShowTerms] = useState(false);
   const [dirty, setDirty] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const customer = customers.find((c) => c.id === header.customer_id) ?? null;
   const brand = brands.find((b) => b.id === header.brand_id);
@@ -278,6 +279,7 @@ export function QuoteBuilder({ customers, brands, categories, settings, canViewC
                 <Input value={header.title} onChange={(e) => setH({ title: e.target.value })} placeholder="Rubrik, t.ex. Extraljuspaket Amarok" className="h-10 border-transparent bg-transparent px-0 text-lg font-semibold shadow-none focus-visible:border-input focus-visible:px-3" aria-label="Offertrubrik" />
               </div>
               <div className="flex flex-wrap gap-1.5">
+                <Button size="sm" onClick={() => setPickerOpen(true)}><Search /> Artiklar</Button>
                 <Button size="sm" variant="outline" onClick={addLabor}><Hammer /> Montering</Button>
                 <Button size="sm" variant="outline" onClick={addCustom}><PackagePlus /> Tillfällig artikel</Button>
                 <Button size="sm" variant="ghost" onClick={addText}><Type /> Text</Button>
@@ -288,7 +290,7 @@ export function QuoteBuilder({ customers, brands, categories, settings, canViewC
                 <div className="m-5 flex flex-col items-center gap-2 rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
                   <PackagePlus className="size-6" />
                   <p>Sök artiklar till vänster, använd ett standardpaket eller lägg till en tillfällig artikel.</p>
-                  <Button size="sm" variant="outline" onClick={() => searchRef.current?.focus()}><Search /> Sök artikel</Button>
+                  <Button size="sm" onClick={() => setPickerOpen(true)}><Search /> Sök artikel</Button>
                 </div>
               ) : (
                 <ul className="divide-y">
@@ -384,6 +386,22 @@ export function QuoteBuilder({ customers, brands, categories, settings, canViewC
           </div>
         </div>
       </div>
+
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="max-w-3xl gap-3 p-4 sm:p-6" onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).querySelector("input")?.focus(); }}>
+          <DialogHeader>
+            <DialogTitle>Välj artiklar</DialogTitle>
+            <p className="text-sm text-muted-foreground">Klicka för att lägga till – klicka igen för att öka antalet. {model ? `Mest monterade på ${brand?.name} ${model.name} visas först.` : "Välj fordon först för att se modellens vanligaste artiklar överst."}</p>
+          </DialogHeader>
+          <ArticleSearch showAllWhenEmpty autoFocus clearOnAdd={false} listClassName="max-h-[55vh]" categories={categories} onAdd={addArticle}
+            compat={ctx.compat} installCounts={ctx.installCounts} customerPrices={customerPrices}
+            addedCounts={lines.reduce<Record<string, number>>((m, l) => { if (l.article_id && l.item_type !== "labor") m[l.article_id] = (m[l.article_id] ?? 0) + l.quantity; return m; }, {})} />
+          <div className="flex items-center justify-between gap-2 border-t pt-3 text-sm">
+            <span className="text-muted-foreground">{lines.filter((l) => l.item_type !== "text").length} rader i offerten · {formatSEK(totals.subtotal_ore)}</span>
+            <Button onClick={() => setPickerOpen(false)}>Klar</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={preview} onOpenChange={setPreview}>
         <DialogContent className="max-w-5xl bg-slate-100 p-3 sm:p-6 dark:bg-slate-900">
