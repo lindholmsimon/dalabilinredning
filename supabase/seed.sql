@@ -259,7 +259,7 @@ begin
 
   -- -------------------------------------------------------------- Kunskapsbank
   insert into public.vehicle_knowledge_entries (model_id, generation_id, kind, title, body, solution, is_test_data) values
-    (m_amarok, g_amarok2, 'instruction', 'Demontering av grill (Gen 2)', '1. Lossa 6 st clips i överkant.\n2. Ta bort 2 st T30 bakom emblem.\n3. Dra grillen rakt fram – försiktigt vid radarsensorn.', null, true),
+    (m_amarok, g_amarok2, 'instruction', 'Demontering av grill (Gen 2)', E'1. Lossa 6 st clips i överkant.\n2. Ta bort 2 st T30 bakom emblem.\n3. Dra grillen rakt fram – försiktigt vid radarsensorn.', null, true),
     (m_amarok, g_amarok2, 'issue', 'Radarsensor störs av grillmonterat extraljus', 'Adaptiv farthållare gav felkod efter montage av ramp i grill.', 'Montera extraljus minst 10 cm ovanför radarns synfält, eller välj takmonterad ramp. Kalibrering behövs ej om sensorn inte flyttats.', true),
     (m_amarok, g_amarok2, 'note', 'Kabeldragning till hytt', 'Använd befintlig genomföring vänster sida bakom batteriet. Tätningsmassa krävs.', null, true),
     (m_amarok, g_amarok1, 'issue', 'Plug & play-stam passar ej Gen 1', 'Kontaktdon skiljer mellan generationerna.', 'Använd universal kabelstam DBI-KA-7001 med relä.', true),
