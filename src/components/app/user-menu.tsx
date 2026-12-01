@@ -10,7 +10,7 @@ export function UserMenu({ name, roleName, email }: { name: string; roleName: st
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg p-2 text-left hover:bg-sidebar-accent focus:outline-none">
-        <div className="flex size-8 items-center justify-center rounded-full bg-teal-600/30 text-xs font-semibold text-teal-200">{initials}</div>
+        <div className="flex size-8 items-center justify-center rounded-full bg-emerald-600/30 text-xs font-semibold text-emerald-200">{initials}</div>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="truncate text-sm font-medium text-white">{name}</div>
           <div className="truncate text-xs text-sidebar-muted">{roleName}</div>

@@ -6,10 +6,11 @@ import { PwaRegister } from "@/components/app/pwa-register";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Dalabilinredning", template: "%s · Dalabilinredning" },
-  description: "Offert- och fordonsplattform för Dalabilinredning",
-  applicationName: "Dalabilinredning",
-  appleWebApp: { capable: true, title: "Dalabilinredning", statusBarStyle: "black-translucent" },
+  title: { default: "Dala Bilinredning", template: "%s · Dala Bilinredning" },
+  description: "Offert- och fordonsplattform för Dala Bilinredning AB",
+  icons: { icon: "/icon.png", apple: "/brand/apple-icon.png" },
+  applicationName: "Dala Bilinredning",
+  appleWebApp: { capable: true, title: "Dala Bilinredning", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

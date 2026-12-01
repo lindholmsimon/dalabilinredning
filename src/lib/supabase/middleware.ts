@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/dela", "/api/dela", "/manifest.webmanifest", "/icon", "/apple-icon"];
+const PUBLIC_PATHS = ["/login", "/dela", "/api/dela", "/manifest.webmanifest", "/icon.png", "/brand"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

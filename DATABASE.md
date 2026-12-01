@@ -63,3 +63,8 @@ Migrationer i `supabase/migrations` är källan till sanning. Testdata i `supaba
 supabase/tests/run_local.sh
 ```
 Skriptet skapar en minimal Supabase-shim (auth.uid(), roller, storage), kör alla migrationer, seed och `test_acceptance.sql`.
+
+## Senare migrationer
+- `…05_settings_cost_privacy` – intern timkostnad endast via `get_labor_cost()` för kostnadsbehöriga.
+- `…06_media_read_policy` – läspolicy på `media` så att filer kan skrivas över.
+- `…07_draft_uses_live_company` – utkast visar aktuella företagsuppgifter/logotyp; låsta versioner behåller ögonblicksbilden.

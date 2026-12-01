@@ -27,14 +27,14 @@ join public.article_categories c on c.name = s.parent and c.parent_id is null
 on conflict do nothing;
 
 update public.company_settings set
-  company_name = 'Dalabilinredning', org_number = '559XXX-XXXX (test)', address = 'Verkstadsvägen 1',
+  company_name = 'Dala Bilinredning AB', org_number = '559XXX-XXXX (test)', address = 'Verkstadsvägen 1',
   postal_code = '781 00', city = 'Borlänge', phone = '0243-00 00 00', email = 'offert@dalabilinredning.se',
   website = 'dalabilinredning.se', bankgiro = '000-0000',
   quote_intro = 'Tack för din förfrågan! Här är vårt förslag på fordonsanpassning.',
   payment_terms = 'Betalning 30 dagar netto mot faktura. Privatpersoner betalar vid leverans.',
   delivery_terms = 'Montering sker i vår verkstad i Borlänge. Leveranstid enligt överenskommelse, normalt 1–2 veckor.',
   other_terms = 'Garanti enligt respektive tillverkares villkor. Monteringsgaranti 12 månader. Priser exklusive moms om inget annat anges.',
-  quote_footer = 'Dalabilinredning – fordonsanpassning för proffs'
+  quote_footer = 'Dala Bilinredning AB – fordonsanpassning för proffs'
 where id = 1;
 
 do $seed$

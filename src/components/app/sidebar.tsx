@@ -8,17 +8,8 @@ import { visibleNav } from "./nav";
 import { UserMenu } from "./user-menu";
 
 export function Logo({ compact }: { compact?: boolean }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <div className="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-teal-700 text-sm font-bold text-white shadow-sm">D</div>
-      {!compact && (
-        <div className="leading-tight">
-          <div className="text-sm font-semibold text-white">Dalabilinredning</div>
-          <div className="text-[11px] text-sidebar-muted">Offert & fordonsplattform</div>
-        </div>
-      )}
-    </div>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/brand/logo-white.png" alt="Dala Bilinredning AB" className={compact ? "h-7 w-auto" : "h-10 w-auto"} />;
 }
 
 function NavLinks({ perms, onNavigate }: { perms: string[]; onNavigate?: () => void }) {
@@ -36,9 +27,9 @@ function NavLinks({ perms, onNavigate }: { perms: string[]; onNavigate?: () => v
             className={cn(
               "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active ? "bg-sidebar-accent text-white" : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-white",
-              item.href === "/offerter/ny" && !active && "text-teal-300 hover:text-teal-200",
+              item.href === "/offerter/ny" && !active && "text-emerald-300 hover:text-emerald-200",
             )}>
-            <Icon className={cn("size-4 shrink-0", active ? "text-teal-300" : "text-sidebar-muted group-hover:text-sidebar-foreground")} />
+            <Icon className={cn("size-4 shrink-0", active ? "text-emerald-300" : "text-sidebar-muted group-hover:text-sidebar-foreground")} />
             <span className="truncate">{item.label}</span>
           </Link>
         );
@@ -55,7 +46,7 @@ export function Sidebar({ perms, name, roleName, email }: { perms: string[]; nam
 
   const content = (
     <div className="flex h-full flex-col gap-4 p-3">
-      <div className="flex items-center justify-between px-1 pt-1"><Logo /></div>
+      <div className="flex items-center justify-between px-2 pt-2 pb-1"><Logo /></div>
       <button onClick={openSearch} className="flex items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/40 px-3 py-2 text-left text-sm text-sidebar-muted hover:text-sidebar-foreground">
         <Search className="size-4" /> <span className="flex-1">Sök…</span>
         <kbd className="rounded border border-sidebar-border px-1.5 text-[10px]">⌘K</kbd>

@@ -7,7 +7,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon" || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/brand/")) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
       const hit = await c.match(e.request);
       if (hit) return hit;

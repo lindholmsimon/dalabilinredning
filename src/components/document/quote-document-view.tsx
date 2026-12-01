@@ -16,12 +16,7 @@ export function QuoteDocumentView({ doc, footerSlot }: { doc: QuoteDocument; foo
     <article className="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border bg-white text-slate-900 shadow-sm print:border-0 print:shadow-none">
       <header className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start sm:justify-between sm:p-10" style={{ borderTop: `6px solid ${color}` }}>
         <div className="min-w-0">
-          {c.logo_url ? <img src={c.logo_url} alt={c.name ?? ""} className="mb-3 h-12 w-auto object-contain" /> : (
-            <div className="mb-3 flex items-center gap-2">
-              <div className="flex size-10 items-center justify-center rounded-lg text-lg font-bold text-white" style={{ background: color }}>{(c.name ?? "D")[0]}</div>
-              <span className="text-lg font-semibold">{c.name}</span>
-            </div>
-          )}
+          <img src={c.logo_url || "/brand/logo.png"} alt={c.name ?? ""} className="mb-4 h-14 w-auto max-w-[260px] object-contain" />
           <div className="text-sm leading-relaxed text-slate-600">
             {c.address && <div>{c.address}</div>}
             {(c.postal_code || c.city) && <div>{c.postal_code} {c.city}</div>}
