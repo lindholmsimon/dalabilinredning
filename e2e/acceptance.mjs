@@ -127,7 +127,7 @@ try {
     const leaks = forbidden.filter((w) => html.includes(w));
     if (leaks.length) throw new Error("läcker: " + leaks.join(", "));
     const scroll = await p2.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    await p2.screenshot({ path: SHOTS ? `${SHOTS}/5-delad-mobil.png` : "/dev/null" });
+    if (SHOTS) await p2.screenshot({ path: `${SHOTS}/5-delad-mobil.png` });
     const pdf = await p2.request.get(`${BASE}/api/dela/${shareToken}/pdf`);
     if (pdf.headers()["content-type"] !== "application/pdf") throw new Error("PDF saknas");
     const bogus = await p2.goto(`${BASE}/dela/${"x".repeat(43)}`);
