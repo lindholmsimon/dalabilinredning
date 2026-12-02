@@ -18,3 +18,17 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export async function switchDemoRole(role: "admin" | "seller" | "mechanic"): Promise<{ error?: string }> {
+  const { demoAccount, currentDemoRole, DEMO_ROLES } = await import("@/lib/demo");
+  if (!DEMO_ROLES.includes(role)) return { error: "Okänd roll" };
+  const supabase = await createClient();
+  const { data: u } = await supabase.auth.getUser();
+  // Endast den som redan är inloggad med ett demokonto får växla
+  if (!currentDemoRole(u.user?.email)) return { error: "Demoläget är inte tillgängligt för ditt konto" };
+  const target = demoAccount(role)!;
+  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signInWithPassword(target);
+  if (error) redirect("/login");
+  redirect("/");
+}

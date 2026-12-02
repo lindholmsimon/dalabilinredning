@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { visibleNav } from "./nav";
 import { UserMenu } from "./user-menu";
 import { AppVersion } from "./app-version";
+import { DemoSwitcher } from "./demo-switcher";
 
 export function Logo({ compact }: { compact?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
@@ -39,7 +40,7 @@ function NavLinks({ perms, onNavigate }: { perms: string[]; onNavigate?: () => v
   );
 }
 
-export function Sidebar({ perms, name, roleName, email }: { perms: string[]; name: string; roleName: string; email: string }) {
+export function Sidebar({ perms, name, roleName, email, demoRole }: { perms: string[]; name: string; roleName: string; email: string; demoRole?: "admin" | "seller" | "mechanic" | null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   useEffect(() => setOpen(false), [pathname]);
@@ -54,6 +55,7 @@ export function Sidebar({ perms, name, roleName, email }: { perms: string[]; nam
       </button>
       <div className="flex-1 overflow-y-auto"><NavLinks perms={perms} onNavigate={() => setOpen(false)} /></div>
       <div className="space-y-1.5">
+        {demoRole && <DemoSwitcher current={demoRole} />}
         <AppVersion />
         <UserMenu name={name} roleName={roleName} email={email} />
       </div>

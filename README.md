@@ -21,3 +21,7 @@ npm test                     # enhetstester
 npm run test:db              # DB-acceptanstester (lokal Postgres, PGHOST/PGPORT)
 npm run e2e                  # E2E mot startad app (E2E_ADMIN, E2E_MECHANIC = "epost:lösenord")
 ```
+
+## Demoläge
+Sätt `DEMO_ADMIN`, `DEMO_SELLER` och `DEMO_MECHANIC` (format `epost:lösenord`, som hemliga variabler) så visas
+"Demo – visa som" i sidomenyn för den som är inloggad med ett demokonto. Ta bort variablerna före skarp drift.
