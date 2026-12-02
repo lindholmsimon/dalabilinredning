@@ -20,15 +20,27 @@ export async function signOut() {
 }
 
 export async function switchDemoRole(role: "admin" | "seller" | "mechanic"): Promise<{ error?: string }> {
-  const { demoAccount, currentDemoRole, DEMO_ROLES } = await import("@/lib/demo");
+  const { demoAccount, currentDemoRole, missingDemoVars, DEMO_ROLES } = await import("@/lib/demo");
   if (!DEMO_ROLES.includes(role)) return { error: "Okänd roll" };
+  const missing = missingDemoVars();
+  if (missing.length) return { error: `Demoläget är inte aktiverat på servern – saknar eller fel format på ${missing.join(", ")}` };
   const supabase = await createClient();
-  const { data: u } = await supabase.auth.getUser();
+  // Hämta inloggad e-post: först från sessionen (JWT), annars från Auth-servern
+  const { data: claims } = await supabase.auth.getClaims();
+  let email = (claims?.claims?.email as string | undefined) ?? null;
+  if (!email) { const { data: u } = await supabase.auth.getUser(); email = u.user?.email ?? null; }
+  if (!email) return { error: "Sessionen har gått ut – logga in igen" };
   // Endast den som redan är inloggad med ett demokonto får växla
-  if (!currentDemoRole(u.user?.email)) return { error: "Demoläget är inte tillgängligt för ditt konto" };
+  if (!currentDemoRole(email)) {
+    console.error("[demo] växling nekad för", email, "– demokonton:", DEMO_ROLES.map((r) => demoAccount(r)?.email));
+    return { error: `Demoläget är inte tillgängligt för ${email}. Kontrollera att e-postadresserna i DEMO_-variablerna stämmer.` };
+  }
   const target = demoAccount(role)!;
   await supabase.auth.signOut();
   const { error } = await supabase.auth.signInWithPassword(target);
-  if (error) redirect("/login");
+  if (error) {
+    console.error("[demo] inloggning misslyckades för", target.email, error.message);
+    redirect(`/login?demofel=${encodeURIComponent(role)}`);
+  }
   redirect("/");
 }
