@@ -3,10 +3,12 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function signIn(_prev: { error?: string } | undefined, formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim();
+  const raw = String(formData.get("email") ?? "").trim().toLowerCase();
+  // Användarnamn utan @ (t.ex. "demo") kompletteras till demokontots domän
+  const email = raw && !raw.includes("@") ? `${raw}@demo.dalabilinredning.se` : raw;
   const password = String(formData.get("password") ?? "");
   const next = String(formData.get("next") ?? "/");
-  if (!email || !password) return { error: "Ange e-post och lösenord." };
+  if (!email || !password) return { error: "Ange e-post (eller användarnamn) och lösenord." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: "Fel e-post eller lösenord." };

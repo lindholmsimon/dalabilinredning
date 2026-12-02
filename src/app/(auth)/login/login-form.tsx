@@ -11,7 +11,7 @@ export function LoginForm({ next }: { next: string }) {
   return (
     <form action={action} className="mt-6 grid gap-4">
       <input type="hidden" name="next" value={next} />
-      <Field label="E-post" htmlFor="email"><Input id="email" name="email" type="email" autoComplete="username" required autoFocus /></Field>
+      <Field label="E-post eller användarnamn" htmlFor="email"><Input id="email" name="email" type="text" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required autoFocus /></Field>
       <Field label="Lösenord" htmlFor="password"><Input id="password" name="password" type="password" autoComplete="current-password" required /></Field>
       {state?.error && <p className="text-sm text-destructive" role="alert">{state.error}</p>}
       <Button type="submit" disabled={pending} className="mt-1">{pending && <Loader2 className="animate-spin" />} Logga in</Button>
